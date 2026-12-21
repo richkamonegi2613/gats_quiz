@@ -1,0 +1,17 @@
+**
+!package.json
+!package-lock.json
+!prisma.config.ts
+!prisma/
+!prisma/**
+!tsconfig.json
+!next.config.ts
+!src/
+!src/**
+!public/
+!public/**
+!scripts/
+!scripts/bootstrap-account.ts
+src/generated/
+**/.DS_Store
+**/.env*

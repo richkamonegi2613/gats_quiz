@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE "rooms" ADD COLUMN "deleted_at" TIMESTAMPTZ(6);
+COMMIT;

@@ -1,0 +1,306 @@
+.page {
+  position: fixed;
+  inset: 0 0 auto;
+  isolation: isolate;
+  height: 100dvh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-inter), sans-serif;
+  color: #123d37;
+  background: #f7f9f4;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/nen.png") center / cover
+    no-repeat;
+}
+
+.pageContent {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(0.5rem, 2vh, 1.25rem) max(5vw, calc((100vw - 64rem) / 2));
+  border-bottom: 0;
+  background: rgb(18 61 55 / 24%);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  color: #fff;
+  font-weight: 650;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.brandEyebrow {
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.22em;
+}
+
+.brandName {
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 24%);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.headerAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 0.85rem;
+  background: transparent;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.headerAction:hover {
+  background: rgb(255 255 255 / 12%);
+  text-decoration: none;
+}
+
+.headerAction:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 75%);
+  outline-offset: 3px;
+  text-decoration: none;
+}
+
+.examPage {
+  display: flex;
+  min-height: 100%;
+  padding: clamp(1.5rem, 5vh, 3rem) 1rem;
+  color: #fff;
+}
+
+.examContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(100%, 72rem);
+  margin: auto;
+}
+
+.formPanel {
+  width: 100%;
+  padding: clamp(1.5rem, 4vw, 2rem);
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 1.25rem;
+  background: rgb(18 61 55 / 22%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  color: #fff;
+}
+
+.formPanel :is(h1, h2, h3, p, dt, dd, span, label) {
+  color: #fff !important;
+}
+
+.formTitle {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.5rem, 4vw, 1.9rem);
+  font-weight: 650;
+}
+
+.formDescription {
+  margin-bottom: 1.5rem;
+  color: rgb(255 255 255 / 88%);
+  line-height: 1.5;
+}
+
+.formLabel {
+  display: grid;
+  gap: 0.5rem;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.formPanel input {
+  min-height: 3rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 0.85rem;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.formPanel input::placeholder {
+  color: rgb(255 255 255 / 72%);
+}
+
+.formPanel input:focus-visible {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 24%);
+}
+
+.formPanel [data-slot="button"] {
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 0.85rem;
+  background: transparent;
+  color: #fff;
+}
+
+.formPanel [data-slot="button"]:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+}
+
+.formPanel [data-slot="button"]:focus-visible {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 24%);
+}
+
+.formSubmit {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+}
+
+.formStatus {
+  min-height: 1.25rem;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+}
+
+.lookupContent {
+  display: grid;
+  gap: 1.5rem;
+  width: min(100%, 42rem);
+  margin: auto;
+}
+
+.lookupForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.lookupForm [data-slot="button"],
+.formError {
+  grid-column: 1 / -1;
+}
+
+.formError {
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+}
+
+.formPanel input[type="date"] {
+  color-scheme: dark;
+}
+
+.resultEyebrow {
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.9rem;
+}
+
+.resultTitle {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.resultBadge {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.resultPassed {
+  background: rgb(16 185 129 / 22%);
+}
+
+.resultFailed {
+  background: rgb(244 63 94 / 22%);
+}
+
+.resultDetails {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 35%);
+}
+
+.resultDetails dt {
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.875rem;
+}
+
+.resultDetails dd {
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+@media (max-width: 800px) {
+  .header {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-inline: 5vw;
+  }
+
+  .brand {
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .headerActions {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .headerActions {
+    gap: 0.5rem;
+  }
+
+  .headerAction {
+    gap: 0.35rem;
+    padding: 0.65rem 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .lookupForm,
+  .resultDetails {
+    grid-template-columns: 1fr;
+  }
+}
