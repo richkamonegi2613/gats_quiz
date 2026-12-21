@@ -1,6 +1,6 @@
 # Cài mới CCCD trên một VPS
 
-Bản cài tạo PostgreSQL 18 trống, chạy Prisma migrations và phục vụ Next.js qua Caddy. Đội vận hành tự tạo ADMIN đầu tiên. Mã nguồn không kèm tài khoản, đề thi, ảnh tải lên hay dữ liệu thí sinh từ máy phát triển.
+Bản cài tạo PostgreSQL 18 trống, chạy Prisma migrations và phục vụ Next.js qua Caddy. Lệnh deploy tạo ADMIN đầu tiên khi bảng người dùng trống. Mã nguồn không kèm mật khẩu dạng rõ, đề thi, ảnh tải lên hay dữ liệu thí sinh từ máy phát triển.
 
 ## Trước khi chạy
 
@@ -18,12 +18,12 @@ git clone 'URL_REPO' cccd
 cd cccd
 bash scripts/production.sh init thi.example.org
 bash scripts/production.sh deploy
-bash scripts/production.sh admin
 ```
 
 - `init` tạo `.env.production` quyền 600 với hai bí mật ngẫu nhiên riêng. Sao lưu file vào kho bí mật. Lệnh từ chối ghi đè. Khi cần sửa thủ công, xem `.env.production.example` và dùng mật khẩu database dạng hex để ghép URL.
 - `deploy` build image, kiểm tra Caddyfile, đợi PostgreSQL, chạy migrations và đợi ứng dụng sẵn sàng rồi bật Caddy. Chỉ Caddy mở cổng ra ngoài. Dùng `bash scripts/production.sh` cho mọi lệnh production. Compose mặc định dành cho development.
-- `admin` yêu cầu tên đăng nhập từ 3 ký tự (chữ Latin không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang), họ tên và mật khẩu từ 12 ký tự. Mật khẩu ẩn khi gõ. Nếu tên đã tồn tại, script giữ nguyên tài khoản. Bàn giao mật khẩu qua kênh riêng.
+- Lần đầu, `deploy` chạy `scripts/first-admin.sql` trước khi bật Caddy. Đăng nhập tại `/login` bằng **admingats** (Quản trị viên) và mật khẩu tạm nhận riêng từ chủ dự án. Giới hạn truy cập trong lúc cài đặt và **đổi mật khẩu ngay** tại `/admin/account/password` trước khi cho phép truy cập rộng rãi. Các bản cài mới dùng chung mật khẩu ban đầu. Git chứa bản băm bcrypt. Nếu bảng users có bất kỳ dòng nào, kể cả tài khoản đã vô hiệu hóa hoặc xóa mềm, script bỏ qua. Nếu xóa sạch bảng rồi deploy lại, tài khoản mặc định sẽ được tạo lại.
+- Khi cần tạo thêm ADMIN, chạy `bash scripts/production.sh admin`. Lệnh yêu cầu tên đăng nhập từ 3 ký tự (chữ Latin không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang), họ tên và mật khẩu từ 12 ký tự. Mật khẩu ẩn khi gõ. Nếu tên đã tồn tại, script giữ nguyên tài khoản. Bàn giao mật khẩu qua kênh riêng.
 
 ## Nghiệm thu và chẩn đoán
 
