@@ -12,6 +12,7 @@ if [[ ${1:-} == init ]]; then
   secret=$(openssl rand -hex 32)
   set -C
   cat > .env.production <<ENV
+COMPOSE_FILE=compose.production.yaml
 DOMAIN=$domain
 NEXTAUTH_URL=https://$domain
 POSTGRES_DB=driving_exam
@@ -32,10 +33,6 @@ case "${1:-}" in
     "${compose[@]}" build app migrate
     "${compose[@]}" run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile
     "${compose[@]}" up -d --wait --wait-timeout 180 app
-    # Provision the first administrator before opening the public proxy.
-    "${compose[@]}" exec -T postgres sh -ec \
-      'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-      < scripts/first-admin.sql
     # Refresh the bind mount even when only the Caddyfile changed.
     "${compose[@]}" up -d --no-deps --force-recreate --wait caddy
     "${compose[@]}" ps -a

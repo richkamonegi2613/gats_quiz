@@ -1,6 +1,6 @@
 # Cài mới CCCD trên một VPS
 
-Bản cài tạo PostgreSQL 18 trống, chạy Prisma migrations và phục vụ Next.js qua Caddy. Lệnh deploy tạo ADMIN đầu tiên khi bảng người dùng trống. Mã nguồn không kèm mật khẩu dạng rõ, đề thi, ảnh tải lên hay dữ liệu thí sinh từ máy phát triển.
+Bản cài tạo PostgreSQL 18 trống, chạy Prisma migrations và phục vụ Next.js qua Caddy. Docker Compose tạo ADMIN đầu tiên khi bảng người dùng trống. Mã nguồn không kèm mật khẩu dạng rõ, đề thi, ảnh tải lên hay dữ liệu thí sinh từ máy phát triển.
 
 ## Trước khi chạy
 
@@ -17,19 +17,20 @@ Thay URL Git và tên miền mẫu bằng giá trị thật. Chạy từng lện
 git clone 'URL_REPO' cccd
 cd cccd
 bash scripts/production.sh init thi.example.org
-bash scripts/production.sh deploy
+docker compose --env-file .env.production up -d --build --wait
 ```
 
 - `init` tạo `.env.production` quyền 600 với hai bí mật ngẫu nhiên riêng. Sao lưu file vào kho bí mật. Lệnh từ chối ghi đè. Khi cần sửa thủ công, xem `.env.production.example` và dùng mật khẩu database dạng hex để ghép URL.
-- `deploy` build image, kiểm tra Caddyfile, đợi PostgreSQL, chạy migrations và đợi ứng dụng sẵn sàng rồi bật Caddy. Chỉ Caddy mở cổng ra ngoài. Dùng `bash scripts/production.sh` cho mọi lệnh production. Compose mặc định dành cho development.
-- Lần đầu, `deploy` chạy `scripts/first-admin.sql` trước khi bật Caddy. Đăng nhập tại `/login` bằng **admingats** (Quản trị viên) và mật khẩu tạm nhận riêng từ chủ dự án. Giới hạn truy cập trong lúc cài đặt và **đổi mật khẩu ngay** tại `/admin/account/password` trước khi cho phép truy cập rộng rãi. Các bản cài mới dùng chung mật khẩu ban đầu. Git chứa bản băm bcrypt. Nếu bảng users có bất kỳ dòng nào, kể cả tài khoản đã vô hiệu hóa hoặc xóa mềm, script bỏ qua. Nếu xóa sạch bảng rồi deploy lại, tài khoản mặc định sẽ được tạo lại.
+- `.env.production` chứa `COMPOSE_FILE=compose.production.yaml` để chọn đúng cấu hình. Nếu dùng file môi trường cũ, thêm dòng này hoặc chỉ định `-f compose.production.yaml` trước `up`. Lệnh `docker compose up` thiếu `--env-file` dùng cấu hình phát triển.
+- Compose build image, đợi PostgreSQL, chạy migrations rồi khởi động ứng dụng và Caddy. Nếu cần kiểm tra và nạp lại Caddyfile khi cấu hình proxy thay đổi, dùng `bash scripts/production.sh deploy` thay cho lệnh Compose.
+- Container `migrate` chạy `scripts/first-admin.sql` sau migrations, trước khi ứng dụng khởi động. Đăng nhập tại `/login` bằng **admingats** (Quản trị viên) và mật khẩu tạm nhận riêng từ chủ dự án. Giới hạn truy cập trong lúc cài đặt và **đổi mật khẩu ngay** tại `/admin/account/password` trước khi cho phép truy cập rộng rãi. Các bản cài mới dùng chung mật khẩu ban đầu. Git chứa bản băm bcrypt. Nếu bảng users có bất kỳ dòng nào, kể cả tài khoản đã vô hiệu hóa hoặc xóa mềm, script bỏ qua. Nếu xóa sạch bảng rồi deploy lại, tài khoản mặc định sẽ được tạo lại.
 - Khi cần tạo thêm ADMIN, chạy `bash scripts/production.sh admin`. Lệnh yêu cầu tên đăng nhập từ 3 ký tự (chữ Latin không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang), họ tên và mật khẩu từ 12 ký tự. Mật khẩu ẩn khi gõ. Nếu tên đã tồn tại, script giữ nguyên tài khoản. Bàn giao mật khẩu qua kênh riêng.
 
 ## Nghiệm thu và chẩn đoán
 
 ```bash
-bash scripts/production.sh ps -a
-bash scripts/production.sh logs --tail=100 migrate app caddy
+docker compose --env-file .env.production ps -a
+docker compose --env-file .env.production logs --tail=100 migrate app caddy
 curl -fsS -o /dev/null -w '%{http_code}\n' https://thi.example.org/login
 ```
 
@@ -48,7 +49,7 @@ Chọn thời gian ngoài kỳ thi vì ứng dụng và proxy có thể gián đ
 git rev-parse HEAD
 bash scripts/production.sh backup
 git pull --ff-only
-bash scripts/production.sh deploy
+docker compose --env-file .env.production up -d --build --wait
 ```
 
 Lưu cả `database.dump` và `images.tar.gz` trong cùng thư mục con của `backups/` sang nơi lưu trữ riêng có kiểm soát truy cập. Lệnh kiểm tra danh mục hai tệp. Thử khôi phục định kỳ trên máy tách biệt. Không chạy `down -v`, xóa volume hoặc tạo lại secret khi cập nhật. Nếu cần quay lui, kiểm tra tương thích schema trước khi chạy commit cũ.

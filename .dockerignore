@@ -12,6 +12,7 @@
 !public/**
 !scripts/
 !scripts/bootstrap-account.ts
+!scripts/first-admin.sql
 src/generated/
 **/.DS_Store
 **/.env*

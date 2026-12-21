@@ -15,8 +15,9 @@ RUN --mount=type=cache,target=/root/.npm \
 
 FROM deps AS migrator
 COPY prisma/migrations ./prisma/migrations
+COPY scripts/first-admin.sql ./scripts/
 USER node
-CMD ["./node_modules/.bin/prisma", "migrate", "deploy"]
+CMD ["sh", "-ec", "./node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/prisma db execute --file scripts/first-admin.sql"]
 
 FROM deps AS tools
 COPY tsconfig.json ./
